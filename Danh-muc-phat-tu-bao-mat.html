@@ -59,7 +59,7 @@ input:focus,select:focus,textarea:focus,button:focus-visible{outline:2px solid v
 .tools{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 4px;align-items:center}
 .stats{display:flex;flex-wrap:wrap;gap:6px 14px;color:var(--mut);font-size:.85rem;margin:6px 0}
 .stats b{color:var(--ink)}
-.tw{overflow-x:auto;-webkit-overflow-scrolling:touch}
+.tw{overflow-x:auto;-webkit-overflow-scrolling:touch;max-width:100%;overscroll-behavior-x:contain}
 table{border-collapse:collapse;width:100%;font-size:.88rem}
 th,td{padding:7px 8px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
 th{background:#f3f6f7;position:sticky;top:0;white-space:nowrap}
@@ -199,7 +199,7 @@ dialog::backdrop{background:#0006}
 }
 </style>
 <link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon-192.png"><meta name="theme-color" content="#34596f"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Phật tử"><meta name="apple-mobile-web-app-status-bar-style" content="default"><meta name="format-detection" content="telephone=no">
-<style>.pp-t{border-collapse:collapse;width:100%;font-size:.88rem}.pp-t th,.pp-t td{border:1px solid #999;padding:4px 6px;text-align:left;vertical-align:top}.pp-t th{background:#e4eef2}.pp-t tr[data-hid],.pp-t tr[data-tid],.pp-t tr[data-mid]{cursor:pointer}
+<style>.pp-t{border-collapse:collapse;width:100%;font-size:.88rem}.pp-t th,.pp-t td{border:1px solid #999;padding:4px 6px;text-align:left;vertical-align:top}.pp-t th{background:#e4eef2;white-space:nowrap}.pp-t tr[data-hid],.pp-t tr[data-tid],.pp-t tr[data-mid]{cursor:pointer}
 .pp-pg{break-after:page;page-break-after:always;margin-bottom:18px}.pp-pg:last-child{break-after:auto;page-break-after:auto}
 .so-pg{font-family:"Times New Roman",serif;font-size:15pt;line-height:1.75;text-align:justify;padding:6px 10px}.so-pg .so-h{text-align:center;font-weight:700}.so-pg .so-t{text-align:center;font-weight:700;font-size:20pt;margin:10px 0 14px}.so-pg p{margin:0 0 8px;text-indent:1.5em}.so-pg .so-k{text-align:right;margin-top:24px;text-indent:0}</style>
 </head>
@@ -1869,7 +1869,7 @@ const parseL=s=>{const m=/^(\d{1,2})\/(\d{1,2})(?:\/(\d{4}))?$/.exec(String(s||'
 const lunOf=(ds,ls)=>{const L=parseL(ls);if(L)return{d:L.d,m:L.m,y:L.y,lp:0};const s=P(ds);if(s&&s.m&&s.d){const l=s2l(s.d,s.m,s.y);return{d:l[0],m:l[1],y:l[2],lp:l[3]}}return null};
 const solOf=(l,Y)=>{let s=l2s(l.d,l.m,Y,l.lp);if(!s[0])s=l2s(l.d,l.m,Y,0);return s[0]?String(s[0]).padStart(2,'0')+'/'+String(s[1]).padStart(2,'0')+'/'+s[2]:''};
 const lstr=L=>L?L.d+'/'+L.m+(L.y?' ('+canchi(L.y)+')':''):'…';
-const tbl=(H,R)=>'<table class="pp-t"><thead><tr>'+H.map(h=>'<th>'+h+'</th>').join('')+'</tr></thead><tbody>'+R.map(r=>'<tr'+(r.a?' '+r.a:'')+'>'+(r.c||r).map(c=>'<td>'+c+'</td>').join('')+'</tr>').join('')+'</tbody></table>';
+const tbl=(H,R)=>'<div class="tw"><table class="pp-t"><thead><tr>'+H.map(h=>'<th>'+h+'</th>').join('')+'</tr></thead><tbody>'+R.map(r=>'<tr'+(r.a?' '+r.a:'')+'>'+(r.c||r).map(c=>'<td>'+c+'</td>').join('')+'</tr>').join('')+'</tbody></table></div>';
 const nmp=(n,p)=>esc(n)+(p?' <i>('+esc(p)+')</i>':'');
 const cfg=()=>(db.c=db.c||{});
 function ppPrint(o){document.body.classList.add('print-pp-mode');$('#pg').textContent='@page{size:A4 '+o+';margin:12mm}';window.print()}
