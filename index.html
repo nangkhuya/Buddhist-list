@@ -13,7 +13,10 @@ html{-webkit-text-size-adjust:100%}
 body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 "Noto Sans","Segoe UI",system-ui,sans-serif;padding:0 0 env(safe-area-inset-bottom);overflow-x:hidden}
 header.top{background:var(--lam);color:#fff;padding:calc(10px + env(safe-area-inset-top)) max(16px,env(safe-area-inset-right)) 0 max(16px,env(safe-area-inset-left));display:flex;flex-wrap:wrap;gap:6px 20px;align-items:center;position:sticky;top:0;z-index:40;box-shadow:0 2px 8px #1c2a331f}
 .hd-bar{display:contents}
-header h1{font-size:1.1rem;margin:0;padding-bottom:8px;white-space:nowrap}
+header h1{font-size:1.1rem;margin:0;padding-bottom:8px;white-space:nowrap;display:flex;align-items:center;gap:9px}
+.hd-logo{width:28px;height:28px;border-radius:7px;background:#fff;padding:3px;box-sizing:border-box;object-fit:contain;flex:none;box-shadow:0 1px 3px #0003}
+.ab-logo{width:26px;height:26px;object-fit:contain;flex:none}
+.lock-logo{display:block;width:58px;height:58px;object-fit:contain;margin:0 auto 10px}
 .hd-about{order:3;margin-left:auto;margin-bottom:8px;background:#ffffff1f;border:1px solid #ffffff47;color:#fff;padding:6px 12px;border-radius:999px;font-size:.86rem;font-weight:600;cursor:pointer;white-space:nowrap;display:inline-flex;align-items:center;gap:5px;transition:background .15s}
 .hd-about:hover{background:#ffffff33}
 #aboutd{padding:0;overflow:hidden}
@@ -115,7 +118,9 @@ dialog::backdrop{background:#0006}
 @media (max-width:900px){
  header.top{flex-direction:column;align-items:stretch;gap:2px;padding-bottom:0}
  .hd-bar{display:flex;align-items:center;justify-content:space-between;gap:10px;width:100%;padding:2px 0 4px}
- header h1{padding-bottom:0;font-size:1.02rem;min-width:0;overflow:hidden;text-overflow:ellipsis}
+ header h1{padding-bottom:0;font-size:1.02rem;min-width:0;gap:7px}
+ header h1 span{overflow:hidden;text-overflow:ellipsis}
+ .hd-logo{width:26px;height:26px;padding:2px}
  .hd-about{order:0;margin:0;padding:5px 10px;font-size:.82rem}
  nav{width:100%;gap:0;border-top:1px solid #ffffff1a;margin-top:2px}
  nav button{flex:1 0 auto;text-align:center;padding:9px 10px;font-size:.9rem}
@@ -198,13 +203,13 @@ dialog::backdrop{background:#0006}
  body.print-rpt-mode #t-att{display:block!important}
 }
 </style>
-<link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon-192.png"><meta name="theme-color" content="#34596f"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Phật tử"><meta name="apple-mobile-web-app-status-bar-style" content="default"><meta name="format-detection" content="telephone=no">
+<link rel="manifest" href="manifest.webmanifest"><link rel="icon" type="image/png" sizes="192x192" href="icon-192.png"><link rel="apple-touch-icon" href="icon-192.png"><meta name="theme-color" content="#34596f"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Phật tử"><meta name="apple-mobile-web-app-status-bar-style" content="default"><meta name="format-detection" content="telephone=no">
 <style>.pp-t{border-collapse:collapse;width:100%;font-size:.88rem}.pp-t th,.pp-t td{border:1px solid #999;padding:4px 6px;text-align:left;vertical-align:top}.pp-t th{background:#e4eef2;white-space:nowrap}.pp-t tr[data-hid],.pp-t tr[data-tid],.pp-t tr[data-mid]{cursor:pointer}
 .pp-pg{break-after:page;page-break-after:always;margin-bottom:18px}.pp-pg:last-child{break-after:auto;page-break-after:auto}
 .so-pg{font-family:"Times New Roman",serif;font-size:15pt;line-height:1.75;text-align:justify;padding:6px 10px}.so-pg .so-h{text-align:center;font-weight:700}.so-pg .so-t{text-align:center;font-weight:700;font-size:20pt;margin:10px 0 14px}.so-pg p{margin:0 0 8px;text-indent:1.5em}.so-pg .so-k{text-align:right;margin-top:24px;text-indent:0}</style>
 </head>
 <body>
-<header class="top noprint"><div class="hd-bar"><h1>Danh mục Phật Tử Bổn Tự</h1><button type="button" class="hd-about" id="about_btn" aria-haspopup="dialog">Giới thiệu</button></div>
+<header class="top noprint"><div class="hd-bar"><h1><img class="hd-logo" src="logo.png" alt="Logo"><span>Danh mục Phật Tử Bổn Tự</span></h1><button type="button" class="hd-about" id="about_btn" aria-haspopup="dialog">Giới thiệu</button></div>
  <nav role="tablist"><button role="tab" data-t="list" aria-selected="true">Danh sách</button><button role="tab" data-t="att" aria-selected="false">Điểm danh</button><button role="tab" data-t="ev" aria-selected="false">Sắp tới</button><button role="tab" data-t="pp" aria-selected="false">Phật sự</button></nav></header>
 <main>
 <section id="t-list">
@@ -415,7 +420,7 @@ dialog::backdrop{background:#0006}
  <p class="sub" style="margin-top:8px">Mật khẩu không được lưu. Ứng dụng dùng PBKDF2-SHA-256 (600.000 vòng, salt ngẫu nhiên) để sinh khóa <b>AES-256-GCM</b> mã hóa dữ liệu lưu trên trình duyệt; mật khẩu đúng được xác nhận bằng việc giải mã thành công, không lưu mã băm riêng. Khi khóa, dữ liệu trong bộ nhớ trang bị xóa và không đọc được nếu không có mật khẩu. Nếu quên mật khẩu, dữ liệu không thể khôi phục — hãy sao lưu JSON thường xuyên (file JSON sao lưu vẫn là chữ rõ, hãy cất giữ cẩn thận).</p>
 </dialog>
 <dialog id="aboutd" style="width:min(740px,96vw)">
- <div class="ab-head"><h3>Giới thiệu — Danh mục Phật Tử Bổn Tự</h3><button type="button" class="ab-x" id="about_x" aria-label="Đóng">×</button></div>
+ <div class="ab-head"><div style="display:flex;align-items:center;gap:9px;min-width:0"><img class="ab-logo" src="logo.png" alt="Logo"><h3>Giới thiệu — Danh mục Phật Tử Bổn Tự</h3></div><button type="button" class="ab-x" id="about_x" aria-label="Đóng">×</button></div>
  <div class="ab-body">
  <div class="ab-sec">
   <h4>Tổng quan</h4>
@@ -468,6 +473,7 @@ dialog::backdrop{background:#0006}
 </dialog>
 <div id="lock_ov" class="lock-ov noprint" hidden>
  <form id="lock_form" class="lock-box">
+  <img class="lock-logo" src="logo.png" alt="Logo">
   <h2 style="margin:0 0 4px;font-size:1.15rem;color:var(--lam)">Danh mục Phật Tử Bổn Tự</h2>
   <p class="sub" style="margin:0 0 12px">Ứng dụng đang khóa. Nhập mật khẩu (hoặc mã PIN cũ) để mở.</p>
   <input id="lock_in" type="password" maxlength="128" placeholder="Mật khẩu / mã PIN" autocomplete="off" style="text-align:center;font-size:1.1rem">
