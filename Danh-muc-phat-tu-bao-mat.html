@@ -16,8 +16,16 @@ header.top{background:var(--lam);color:#fff;padding:calc(10px + env(safe-area-in
 header h1{font-size:1.1rem;margin:0;padding-bottom:8px;white-space:nowrap}
 .hd-about{order:3;margin-left:auto;margin-bottom:8px;background:#ffffff1f;border:1px solid #ffffff47;color:#fff;padding:6px 12px;border-radius:999px;font-size:.86rem;font-weight:600;cursor:pointer;white-space:nowrap;display:inline-flex;align-items:center;gap:5px;transition:background .15s}
 .hd-about:hover{background:#ffffff33}
+#aboutd{padding:0;overflow:hidden}
+#aboutd[open]{display:flex;flex-direction:column;max-height:90dvh}
+#aboutd .ab-head{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 16px;border-bottom:1px solid var(--line);background:#fff;flex:none}
+#aboutd .ab-head h3{margin:0;font-size:1.05rem;color:var(--ink)}
+#aboutd .ab-x{appearance:none;border:1px solid var(--line);background:#f4f7f8;color:var(--ink);width:32px;height:32px;border-radius:999px;font-size:1.2rem;line-height:1;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;flex:none;padding:0}
+#aboutd .ab-x:hover,#aboutd .ab-x:focus-visible{background:#e3eaee;color:var(--lam)}
+#aboutd .ab-body{padding:12px 16px;overflow-y:auto;-webkit-overflow-scrolling:touch;flex:1;min-height:0}
+#aboutd .ab-foot{padding:10px 16px;border-top:1px solid var(--line);display:flex;justify-content:flex-end;background:#fff;flex:none}
 #aboutd .ab-sec{margin-top:14px;padding-top:12px;border-top:1px solid var(--line)}
-#aboutd .ab-sec:first-of-type{margin-top:10px;padding-top:0;border-top:0}
+#aboutd .ab-sec:first-of-type{margin-top:0;padding-top:0;border-top:0}
 #aboutd h4{margin:0 0 8px;font-size:.96rem;color:var(--lam)}
 #aboutd p{margin:0 0 6px;line-height:1.45}
 #aboutd .ab-list{display:grid;gap:8px}
@@ -407,7 +415,8 @@ dialog::backdrop{background:#0006}
  <p class="sub" style="margin-top:8px">Mật khẩu không được lưu. Ứng dụng dùng PBKDF2-SHA-256 (600.000 vòng, salt ngẫu nhiên) để sinh khóa <b>AES-256-GCM</b> mã hóa dữ liệu lưu trên trình duyệt; mật khẩu đúng được xác nhận bằng việc giải mã thành công, không lưu mã băm riêng. Khi khóa, dữ liệu trong bộ nhớ trang bị xóa và không đọc được nếu không có mật khẩu. Nếu quên mật khẩu, dữ liệu không thể khôi phục — hãy sao lưu JSON thường xuyên (file JSON sao lưu vẫn là chữ rõ, hãy cất giữ cẩn thận).</p>
 </dialog>
 <dialog id="aboutd" style="width:min(740px,96vw)">
- <h3>Giới thiệu — Danh mục Phật Tử Bổn Tự</h3>
+ <div class="ab-head"><h3>Giới thiệu — Danh mục Phật Tử Bổn Tự</h3><button type="button" class="ab-x" id="about_x" aria-label="Đóng">×</button></div>
+ <div class="ab-body">
  <div class="ab-sec">
   <h4>Tổng quan</h4>
   <p>Ứng dụng quản lý hồ sơ Phật tử, hộ gia đình, điểm danh tu học, nhắc nhở ngày lễ/sinh nhật/quy y và theo dõi Phật sự ngay trên trình duyệt — thiết kế gọn nhẹ cho máy tính, máy tính bảng và điện thoại.</p>
@@ -454,7 +463,8 @@ dialog::backdrop{background:#0006}
    </div>
   </details>
  </div>
- <div class="mfoot"><button type="button" class="pri" id="about_close">Đóng</button></div>
+ </div>
+ <div class="ab-foot"><button type="button" class="pri" id="about_close">Đóng</button></div>
 </dialog>
 <div id="lock_ov" class="lock-ov noprint" hidden>
  <form id="lock_form" class="lock-box">
@@ -1826,13 +1836,14 @@ function renderAboutPwa(){
 }
 document.addEventListener('click',e=>{
  const t=e.target;
- if(t.closest('#about_btn')){renderAboutPwa();$('#aboutd').showModal();return}
- if(t.closest('#about_close')){$('#aboutd').close();return}
+ const dlg=$('#aboutd');
+ if(t.closest('#about_btn')){renderAboutPwa();dlg.showModal();return}
+ if(t.closest('#about_close')||t.closest('#about_x')||(dlg?.open&&t===dlg)){dlg.close();return}
  if(t.closest('#ab_install')&&_bip){_bip.prompt();_bip.userChoice.finally(()=>{_bip=null;renderAboutPwa()});return}
  const goBtn=t.closest('button[data-ab-go]');
  if(!goBtn)return;
  const go=goBtn.dataset.abGo;
- $('#aboutd').close();
+ dlg.close();
  if(['list','att','ev','pp'].includes(go)){
   const navBtn=document.querySelector('header.top nav button[data-t="'+go+'"]');
   if(navBtn)navBtn.click();
@@ -1847,6 +1858,7 @@ document.addEventListener('click',e=>{
  else if(go==='imp'){const b=$('#imp');if(b)b.click()}
  else if(go==='hist'){const b=$('#hist_open');if(b)b.click()}
 });
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&$('#aboutd')?.open){e.preventDefault();$('#aboutd').close()}});
 initLock();initRpt();updSnapUI();updDirty();initStoreUI();initSW();render();check();
 
 /* ===== PHẬT SỰ: giỗ theo tháng âm, hương linh gửi chùa, cầu an/cầu siêu & sớ, quy y, tịnh tài ===== */
