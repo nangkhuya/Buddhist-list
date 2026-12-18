@@ -1780,8 +1780,8 @@ function initStoreUI(){
  updStoreUI();
 }
 let _bip=null;
-addEventListener('beforeinstallprompt',e=>{e.preventDefault();_bip=e;if($('aboutd')?.open)renderAboutPwa()});
-addEventListener('appinstalled',()=>{_bip=null;if($('aboutd')?.open)renderAboutPwa()});
+addEventListener('beforeinstallprompt',e=>{e.preventDefault();_bip=e;if($('#aboutd')?.open)renderAboutPwa()});
+addEventListener('appinstalled',()=>{_bip=null;if($('#aboutd')?.open)renderAboutPwa()});
 function detectPwaEnv(){
  const ua=navigator.userAgent||'';
  const standalone=matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
@@ -1800,7 +1800,7 @@ function detectPwaEnv(){
  return{standalone,isIOS,isAndroid,isMac,isWin,isSafari,isFirefox,os,br};
 }
 function renderAboutPwa(){
- const el=$('ab_pwa');if(!el)return;
+ const el=$('#ab_pwa');if(!el)return;
  const env=detectPwaEnv();
  const badge='<span class="ab-badge">Thiết bị phát hiện</span><b>'+esc(env.os)+' · '+esc(env.br)+'</b>';
  if(env.standalone){
@@ -1826,26 +1826,26 @@ function renderAboutPwa(){
 }
 document.addEventListener('click',e=>{
  const t=e.target;
- if(t.closest('#about_btn')){renderAboutPwa();$('aboutd').showModal();return}
- if(t.closest('#about_close')){$('aboutd').close();return}
+ if(t.closest('#about_btn')){renderAboutPwa();$('#aboutd').showModal();return}
+ if(t.closest('#about_close')){$('#aboutd').close();return}
  if(t.closest('#ab_install')&&_bip){_bip.prompt();_bip.userChoice.finally(()=>{_bip=null;renderAboutPwa()});return}
  const goBtn=t.closest('button[data-ab-go]');
  if(!goBtn)return;
  const go=goBtn.dataset.abGo;
- $('aboutd').close();
+ $('#aboutd').close();
  if(['list','att','ev','pp'].includes(go)){
   const navBtn=document.querySelector('header.top nav button[data-t="'+go+'"]');
   if(navBtn)navBtn.click();
  }else if(go==='save'){
   const navBtn=document.querySelector('header.top nav button[data-t="list"]');
   if(navBtn&&navBtn.getAttribute('aria-selected')!=='true')navBtn.click();
-  setTimeout(()=>{const b=$('msave');if(b)b.click()},0);
- }else if(go==='sec'){const b=$('sec');if(b)b.click()}
+  setTimeout(()=>{const b=$('#msave');if(b)b.click()},0);
+ }else if(go==='sec'){const b=$('#sec');if(b)b.click()}
  else if(go==='add'){openM()}
  else if(go==='nt'){openN()}
- else if(go==='dup'){const b=$('dup_open');if(b)b.click()}
- else if(go==='imp'){const b=$('imp');if(b)b.click()}
- else if(go==='hist'){const b=$('hist_open');if(b)b.click()}
+ else if(go==='dup'){const b=$('#dup_open');if(b)b.click()}
+ else if(go==='imp'){const b=$('#imp');if(b)b.click()}
+ else if(go==='hist'){const b=$('#hist_open');if(b)b.click()}
 });
 initLock();initRpt();updSnapUI();updDirty();initStoreUI();initSW();render();check();
 
