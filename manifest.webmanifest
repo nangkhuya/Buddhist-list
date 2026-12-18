@@ -2,7 +2,7 @@
  "name": "Danh mục Phật Tử Bổn Tự",
  "short_name": "Phật tử",
  "lang": "vi",
- "start_url": "./Danh-muc-phat-tu-bao-mat.html",
+ "start_url": "./",
  "scope": "./",
  "display": "standalone",
  "background_color": "#34596f",
