@@ -1924,6 +1924,31 @@ const CAL_SVG='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" strok
 const isoToDmy=v=>{const m=/^(\d{4})-(\d{2})-(\d{2})$/.exec(String(v||'').trim());return m?m[3]+'/'+m[2]+'/'+m[1]:String(v||'')};
 const dmyToIso=v=>{const t=String(v||'').trim();if(!t)return'';let m=/^(\d{1,2})\/(\d{1,2})\/(\d{4})$/.exec(t);if(m){const s=m[3]+'-'+String(+m[2]).padStart(2,'0')+'-'+String(+m[1]).padStart(2,'0');return validDate(s)?s:''}m=/^(\d{4})-(\d{2})-(\d{2})$/.exec(t);if(m&&validDate(t))return t;return''};
 const lunarHint=v=>{const s=dmyToIso(v);if(!s)return'';const m=/^(\d{4})-(\d{2})-(\d{2})$/.exec(s);const l=s2l(+m[3],+m[2],+m[1]);return'Âm lịch: '+l[0]+'/'+l[1]+(l[3]?' (nhuận)':'')+' năm '+canchi(l[2])};
+const isoToLunDmy=v=>{const m=/^(\d{4})-(\d{2})-(\d{2})$/.exec(String(v||'').trim());if(!m)return'';const l=s2l(+m[3],+m[2],+m[1]);return String(l[0]).padStart(2,'0')+'/'+String(l[1]).padStart(2,'0')+'/'+l[2]};
+const lunToIso=v=>{const L=parseL(v);if(!L)return'';const ly=L.y||s2l(new Date().getDate(),new Date().getMonth()+1,new Date().getFullYear())[2];let sv=l2s(L.d,L.m,ly,0);return sv[0]?sv[2]+'-'+String(sv[1]).padStart(2,'0')+'-'+String(sv[0]).padStart(2,'0'):''};
+function attachCal(el,mode){
+ if(!el||el.closest('.dp-wrap'))return;
+ const w=document.createElement('div');w.className='dp-wrap';
+ el.parentNode.insertBefore(w,el);w.appendChild(el);
+ const b=document.createElement('button');b.type='button';b.className='dp-btn';
+ b.title='Chọn ngày từ lịch âm/dương';b.setAttribute('aria-label','Mở lịch âm dương');b.innerHTML=CAL_SVG;
+ w.appendChild(b);
+ b.onclick=()=>{
+  const cur=el.value.trim();
+  const init=mode==='lun'?lunToIso(cur):(mode==='dmy'?dmyToIso(cur):(validDate(cur)?cur:''));
+  openCalPicker(init,picked=>{
+   el.value=mode==='lun'?isoToLunDmy(picked):(mode==='dmy'?isoToDmy(picked):picked);
+   el.dispatchEvent(new Event('input',{bubbles:true}));
+   el.dispatchEvent(new Event('change',{bubbles:true}));
+  });
+ };
+}
+function wireCalButtons(root){
+ if(!root)return;
+ root.querySelectorAll('input[type="date"]').forEach(el=>attachCal(el,'iso'));
+ root.querySelectorAll('#e_b,#e_d,#e_q').forEach(el=>attachCal(el,'iso'));
+ root.querySelectorAll('#e_bl,input[data-pp="sd"]').forEach(el=>attachCal(el,'lun'));
+}
 function openCalPicker(initIso,onPick){
  let d=$('#calp');
  if(!d){
@@ -1968,7 +1993,7 @@ function ppForm(title,fs,o,ok,del){
  let d=$('#ppd');
  if(!d){document.body.insertAdjacentHTML('beforeend','<dialog id="ppd"><h2 id="ppd_t" style="margin:0 0 8px;font-size:1.1rem"></h2><div class="grid" id="ppd_b"></div><div class="err" id="ppd_e" role="alert"></div><div class="tools"><button class="btn" id="ppd_ok" type="button">Lưu</button><button class="btn bad" id="ppd_del" type="button">Xóa</button><span style="flex:1"></span><button class="btn alt" id="ppd_x" type="button">Đóng</button></div></dialog>');d=$('#ppd');$('#ppd_x').onclick=()=>d.close()}
  $('#ppd_t').textContent=title;
- $('#ppd_b').innerHTML=fs.map(f=>'<div'+(f.w?' style="grid-column:span 2"':'')+'><label for="pf_'+f.k+'">'+f.l+'</label>'+(f.o?'<select id="pf_'+f.k+'">'+f.o.map(x=>'<option value="'+x[0]+'">'+x[1]+'</option>').join('')+'</select>':(f.dt?'<div class="dp-wrap"><input id="pf_'+f.k+'" inputmode="numeric" placeholder="'+esc(f.ph||'dd/mm/yyyy')+'"><button type="button" class="dp-btn" id="pf_'+f.k+'_cal" title="Chọn ngày từ lịch âm/dương" aria-label="Mở lịch âm dương">'+CAL_SVG+'</button></div><div class="dp-sub" id="pf_'+f.k+'_sub"></div>':'<input id="pf_'+f.k+'" placeholder="'+esc(f.ph||'')+'">'))+'</div>').join('');
+ $('#ppd_b').innerHTML=fs.map(f=>'<div'+(f.w?' style="grid-column:span 2"':'')+'><label for="pf_'+f.k+'">'+f.l+'</label>'+(f.o?'<select id="pf_'+f.k+'">'+f.o.map(x=>'<option value="'+x[0]+'">'+x[1]+'</option>').join('')+'</select>':((f.dt||f.ln)?'<div class="dp-wrap"><input id="pf_'+f.k+'" inputmode="numeric" placeholder="'+esc(f.ph||'dd/mm/yyyy')+'"><button type="button" class="dp-btn" id="pf_'+f.k+'_cal" title="Chọn ngày từ lịch âm/dương" aria-label="Mở lịch âm dương">'+CAL_SVG+'</button></div>'+(f.dt?'<div class="dp-sub" id="pf_'+f.k+'_sub"></div>':''):'<input id="pf_'+f.k+'" placeholder="'+esc(f.ph||'')+'">'))+'</div>').join('');
  fs.forEach(f=>{
   const el=$('#pf_'+f.k);
   el.value=f.dt?isoToDmy(o[f.k]==null?'':o[f.k]):(o[f.k]==null?'':o[f.k]);
@@ -1978,6 +2003,8 @@ function ppForm(title,fs,o,ok,del){
    upd();
    el.addEventListener('input',upd);
    $('#pf_'+f.k+'_cal').onclick=()=>openCalPicker(dmyToIso(el.value),picked=>{el.value=isoToDmy(picked);upd()});
+  }else if(f.ln){
+   $('#pf_'+f.k+'_cal').onclick=()=>openCalPicker(lunToIso(el.value),picked=>{el.value=isoToLunDmy(picked)});
   }
  });
  $('#ppd_e').textContent='';$('#ppd_del').hidden=!del;
@@ -2013,11 +2040,14 @@ function ppGio(){
  return ctl+'<div id="pp_out" class="ppout">'+(pages||'<p class="sub">Chưa có dữ liệu để lập danh sách.</p>')+'</div>'}
 
 /* --- Hương linh gửi chùa --- */
-const HF=[{k:'n',l:'Họ tên hương linh *',w:1},{k:'p',l:'Pháp danh'},{k:'d',l:'Ngày mất dương (yyyy-mm-dd)',ph:'2020-08-05'},{k:'da',l:'Ngày mất âm (dd/mm hoặc dd/mm/yyyy)',ph:'15/07'},{k:'w',l:'Người đứng gửi / thân nhân',w:1},{k:'ph',l:'Điện thoại'},{k:'vt',l:'Vị trí / số bài vị'},{k:'dg',l:'Ngày gửi (yyyy-mm-dd)',ph:'2023-04-01'},{k:'gc',l:'Ghi chú',w:1}];
+const HF=[{k:'n',l:'Họ tên hương linh *',w:1},{k:'p',l:'Pháp danh'},{k:'d',l:'Ngày mất dương (dd/mm/yyyy)',dt:1,ph:'dd/mm/yyyy'},{k:'da',l:'Ngày mất âm (dd/mm hoặc dd/mm/yyyy)',ln:1,ph:'15/07'},{k:'w',l:'Người đứng gửi / thân nhân',w:1},{k:'ph',l:'Điện thoại'},{k:'vt',l:'Vị trí / số bài vị'},{k:'dg',l:'Ngày gửi (dd/mm/yyyy)',dt:1,ph:'dd/mm/yyyy'},{k:'gc',l:'Ghi chú',w:1}];
 function ppHlEdit(id){
  db.h=db.h||[];const ex=id?db.h.find(x=>x.id===id):null,o=ex?Object.assign({},ex):{id:uid()};
  ppForm(ex?'Sửa hương linh':'Thêm hương linh gửi chùa',HF,o,n=>{
-  if(!n.n)return'Cần nhập họ tên hương linh.';if(!okD(n.d))return'Ngày mất dương chưa đúng (yyyy-mm-dd).';if(n.da&&!parseL(n.da))return'Ngày mất âm chưa đúng (dd/mm hoặc dd/mm/yyyy).';if(!okD(n.dg))return'Ngày gửi chưa đúng (yyyy-mm-dd).';
+  if(!n.n)return'Cần nhập họ tên hương linh.';
+  if(n.d){const di=dmyToIso(n.d);if(!di)return'Ngày mất dương chưa đúng (dd/mm/yyyy).';n.d=di}
+  if(n.da&&!parseL(n.da))return'Ngày mất âm chưa đúng (dd/mm hoặc dd/mm/yyyy).';
+  if(n.dg){const dgi=dmyToIso(n.dg);if(!dgi)return'Ngày gửi chưa đúng (dd/mm/yyyy).';n.dg=dgi}
   hist((ex?'Sửa':'Thêm')+' hương linh “'+n.n+'”');if(ex)db.h[db.h.findIndex(x=>x.id===id)]=n;else db.h.push(n);save();renderPP()},
   ex?()=>{hist('Xóa hương linh “'+ex.n+'”');db.h=db.h.filter(x=>x.id!==id);save();renderPP()}:null)}
 function ppHl(){
@@ -2101,7 +2131,8 @@ function ppTt(){
 function renderPP(){
  const T=[['gio','Giỗ & sinh nhật âm'],['hl','Hương linh gửi chùa'],['cs','Cầu an / Cầu siêu & Sớ'],['qy','Quy y'],['tt','Tịnh tài']];
  const body={gio:ppGio,hl:ppHl,cs:ppCs,qy:ppQy,tt:ppTt}[PP.t]();
- $('#pp').innerHTML='<div class="tools noprint" style="margin-top:0">'+T.map(x=>'<button type="button" class="btn'+(x[0]===PP.t?'':' alt')+'" data-ppt="'+x[0]+'">'+x[1]+'</button>').join('')+'</div>'+body}
+ $('#pp').innerHTML='<div class="tools noprint" style="margin-top:0">'+T.map(x=>'<button type="button" class="btn'+(x[0]===PP.t?'':' alt')+'" data-ppt="'+x[0]+'">'+x[1]+'</button>').join('')+'</div>'+body;wireCalButtons($('#pp'))}
+wireCalButtons(document);
 (function(){
  const root=document.getElementById('t-pp');
  root.addEventListener('click',e=>{
