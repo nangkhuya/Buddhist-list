@@ -19,14 +19,22 @@ header h1{font-size:1.1rem;margin:0;padding-bottom:8px;white-space:nowrap;displa
 .lock-logo{display:block;width:58px;height:58px;object-fit:contain;margin:0 auto 10px}
 .hd-about{order:3;margin-left:auto;margin-bottom:8px;background:#ffffff1f;border:1px solid #ffffff47;color:#fff;padding:6px 12px;border-radius:999px;font-size:.86rem;font-weight:600;cursor:pointer;white-space:nowrap;display:inline-flex;align-items:center;gap:5px;transition:background .15s}
 .hd-about:hover{background:#ffffff33}
-#aboutd{padding:0;overflow:hidden}
-#aboutd[open]{display:flex;flex-direction:column;max-height:90dvh}
-#aboutd .ab-head{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 16px;border-bottom:1px solid var(--line);background:#fff;flex:none}
-#aboutd .ab-head h3{margin:0;font-size:1.05rem;color:var(--ink)}
-#aboutd .ab-x{appearance:none;border:1px solid var(--line);background:#f4f7f8;color:var(--ink);width:32px;height:32px;border-radius:999px;font-size:1.2rem;line-height:1;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;flex:none;padding:0}
+#aboutd{padding:0;overflow:hidden;box-sizing:border-box;width:min(740px,calc(100vw - 24px));max-width:calc(100vw - 24px);margin:auto;border-radius:12px}
+#aboutd[open]{display:flex;flex-direction:column;height:min(86vh,780px);height:min(86dvh,780px);max-height:calc(100vh - 24px);max-height:calc(100dvh - 24px)}
+#aboutd .ab-head{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:12px 16px;border-bottom:1px solid var(--line);background:#fff;flex:none}
+#aboutd .ab-head h3{margin:0;font-size:1.02rem;line-height:1.3;color:var(--ink)}
+#aboutd .ab-x{appearance:none;border:1px solid var(--line);background:#f4f7f8;color:var(--ink);width:34px;height:34px;border-radius:999px;font-size:1.2rem;line-height:1;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;flex:none;padding:0}
 #aboutd .ab-x:hover,#aboutd .ab-x:focus-visible{background:#e3eaee;color:var(--lam)}
-#aboutd .ab-body{padding:12px 16px;overflow-y:auto;-webkit-overflow-scrolling:touch;flex:1;min-height:0}
-#aboutd .ab-foot{padding:10px 16px;border-top:1px solid var(--line);display:flex;justify-content:flex-end;background:#fff;flex:none}
+#aboutd .ab-body{padding:12px 16px;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;flex:1 1 auto;min-height:0}
+#aboutd .ab-foot{padding:10px 16px calc(10px + env(safe-area-inset-bottom));border-top:1px solid var(--line);display:flex;justify-content:flex-end;background:#fff;flex:none}
+@media (max-width:600px){
+ #aboutd{width:calc(100vw - 16px);max-width:calc(100vw - 16px)}
+ #aboutd[open]{height:88vh;height:88dvh;max-height:calc(100vh - 16px);max-height:calc(100dvh - 16px)}
+ #aboutd .ab-head{padding:10px 12px}
+ #aboutd .ab-head h3{font-size:.95rem}
+ #aboutd .ab-body{padding:10px 12px}
+ #aboutd .ab-foot{padding:8px 12px calc(8px + env(safe-area-inset-bottom))}
+}
 #aboutd .ab-sec{margin-top:14px;padding-top:12px;border-top:1px solid var(--line)}
 #aboutd .ab-sec:first-of-type{margin-top:0;padding-top:0;border-top:0}
 #aboutd h4{margin:0 0 8px;font-size:.96rem;color:var(--lam)}
@@ -38,9 +46,9 @@ header h1{font-size:1.1rem;margin:0;padding-bottom:8px;white-space:nowrap;displa
 #aboutd .ab-item button{flex:none;white-space:nowrap;font-size:.84rem;padding:6px 10px}
 #aboutd .ab-note{background:#eef6f0;border:1px solid #b9d7c2;border-radius:8px;padding:10px 12px;font-size:.9rem;line-height:1.45;color:#1e4a2d}
 #aboutd .ab-pwa{background:#f7fafb;border:1px solid var(--line);border-radius:8px;padding:11px 12px;font-size:.9rem;line-height:1.45}
-#aboutd .ab-pwa ol{margin:6px 0 0 18px;padding:0}
+#aboutd .ab-pwa ol{margin:0 0 0 18px;padding:0}
 #aboutd .ab-pwa li{margin:4px 0}
-#aboutd .ab-badge{display:inline-block;background:var(--lam);color:#fff;font-size:.76rem;font-weight:600;padding:2px 8px;border-radius:999px;margin-right:6px}
+#aboutd .ab-pwa li:first-child{margin-top:0}
 #aboutd .ab-warn{margin-top:8px;padding:8px 10px;border-radius:6px;background:#fff8eb;border:1px solid #ebd19a;color:#6c4b0e;font-size:.85rem}
 #aboutd .ab-other{margin-top:8px;font-size:.86rem;color:var(--mut)}
 #aboutd .ab-other summary{cursor:pointer;color:var(--lam);font-weight:600}
@@ -1818,14 +1826,13 @@ function detectPwaEnv(){
 function renderAboutPwa(){
  const el=$('#ab_pwa');if(!el)return;
  const env=detectPwaEnv();
- const badge='<span class="ab-badge">Thiết bị phát hiện</span><b>'+esc(env.os)+' · '+esc(env.br)+'</b>';
  if(env.standalone){
-  el.innerHTML='<div>'+badge+'</div><p style="margin:6px 0 0;color:var(--ok)"><b>Ứng dụng đã được cài đặt</b> và đang chạy ở chế độ cửa sổ độc lập (PWA). Bạn có thể mở nhanh từ Màn hình chính / Dock và dùng bình thường cả khi mất mạng.</p>';
+  el.innerHTML='<p style="margin:0;color:var(--ok)"><b>Ứng dụng đã được cài đặt</b> và đang chạy ở chế độ cửa sổ độc lập (PWA). Bạn có thể mở nhanh từ Màn hình chính / Dock và dùng bình thường cả khi mất mạng.</p>';
   return;
  }
- let html='<div>'+badge+'</div>';
+ let html='';
  if(_bip){
-  html+='<p style="margin:6px 0">Trình duyệt này hỗ trợ cài đặt trực tiếp vào Màn hình chính / máy tính:</p><button type="button" class="pri" id="ab_install">Cài ứng dụng ngay</button>';
+  html+='<div style="margin-bottom:8px"><p style="margin:0 0 6px">Trình duyệt này hỗ trợ cài đặt trực tiếp vào Màn hình chính / máy tính:</p><button type="button" class="pri" id="ab_install">Cài ứng dụng ngay</button></div>';
  }
  if(env.isIOS){
   html+='<ol><li>Mở trang này bằng <b>Safari</b> (trên iOS, các trình duyệt khác có thể không hiện mục cài đầy đủ).</li><li>Bấm nút <b>Chia sẻ</b> (biểu tượng ô vuông có mũi tên hướng lên).</li><li>Cuộn xuống chọn <b>Thêm vào MH chính (Add to Home Screen)</b>.</li><li>Bấm <b>Thêm (Add)</b> ở góc trên phải để hoàn tất.</li></ol><div class="ab-warn"><b>Lưu ý trên iPhone/iPad:</b> Dữ liệu trong Safari và trong biểu tượng ứng dụng trên Màn hình chính có thể tách riêng bộ nhớ. Hãy sao lưu file <b>JSON</b> trước khi chuyển sang dùng biểu tượng mới.</div>';
@@ -1834,7 +1841,7 @@ function renderAboutPwa(){
  }else if(env.isMac&&env.isSafari){
   html+='<ol><li>Trên thanh menu Safari phía trên, chọn <b>Tệp (File)</b>.</li><li>Chọn <b>Thêm vào Dock (Add to Dock)</b>.</li><li>Đặt tên (nếu muốn) và bấm <b>Thêm</b> để dùng như ứng dụng riêng.</li></ol>';
  }else if(env.isFirefox){
-  html+='<p style="margin:6px 0 0">Firefox trên máy tính chưa hỗ trợ cài PWA trực tiếp. Để tạo biểu tượng ứng dụng riêng, hãy mở trang này bằng <b>Chrome</b>, <b>Edge</b> hoặc <b>Cốc Cốc</b> rồi bấm biểu tượng <b>Cài đặt</b> trên thanh địa chỉ (hoặc ghim tab hiện tại trong Firefox).</p>';
+  html+='<p style="margin:0">Firefox trên máy tính chưa hỗ trợ cài PWA trực tiếp. Để tạo biểu tượng ứng dụng riêng, hãy mở trang này bằng <b>Chrome</b>, <b>Edge</b> hoặc <b>Cốc Cốc</b> rồi bấm biểu tượng <b>Cài đặt</b> trên thanh địa chỉ (hoặc ghim tab hiện tại trong Firefox).</p>';
  }else{
   html+='<ol><li>Nhìn sang bên phải thanh địa chỉ của <b>'+esc(env.br)+'</b>, bấm biểu tượng <b>Cài đặt ứng dụng</b> (hình màn hình có mũi tên/dấu cộng).</li><li>Nếu không thấy biểu tượng đó, mở menu trình duyệt → chọn <b>Lưu và chia sẻ / Ứng dụng</b> → <b>Cài đặt trang dưới dạng ứng dụng</b>.</li><li>Xác nhận <b>Cài đặt</b> để tạo biểu tượng mở nhanh ngoài màn hình nền / Dock.</li></ol>';
  }
@@ -1843,7 +1850,7 @@ function renderAboutPwa(){
 document.addEventListener('click',e=>{
  const t=e.target;
  const dlg=$('#aboutd');
- if(t.closest('#about_btn')){renderAboutPwa();dlg.showModal();return}
+ if(t.closest('#about_btn')){renderAboutPwa();dlg.showModal();const ab=dlg.querySelector('.ab-body');if(ab)ab.scrollTop=0;return}
  if(t.closest('#about_close')||t.closest('#about_x')||(dlg?.open&&t===dlg)){dlg.close();return}
  if(t.closest('#ab_install')&&_bip){_bip.prompt();_bip.userChoice.finally(()=>{_bip=null;renderAboutPwa()});return}
  const goBtn=t.closest('button[data-ab-go]');
