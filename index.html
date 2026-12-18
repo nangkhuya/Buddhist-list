@@ -52,6 +52,35 @@ header h1{font-size:1.1rem;margin:0;padding-bottom:8px;white-space:nowrap;displa
 #aboutd .ab-warn{margin-top:8px;padding:8px 10px;border-radius:6px;background:#fff8eb;border:1px solid #ebd19a;color:#6c4b0e;font-size:.85rem}
 #aboutd .ab-other{margin-top:8px;font-size:.86rem;color:var(--mut)}
 #aboutd .ab-other summary{cursor:pointer;color:var(--lam);font-weight:600}
+.dp-wrap{display:flex;align-items:center;gap:6px}
+.dp-wrap input{flex:1;min-width:0}
+.dp-btn{flex:none;width:40px;height:40px;min-height:40px;padding:0;display:inline-flex;align-items:center;justify-content:center;border:1px solid var(--line);border-radius:6px;background:#f7fafb;color:var(--lam);cursor:pointer;touch-action:manipulation}
+.dp-btn:hover,.dp-btn:focus-visible{background:#e7eff3;border-color:var(--lam)}
+.dp-sub{font-size:.78rem;color:var(--mut);margin-top:3px;min-height:1.1em}
+#calp{padding:0;border:1px solid var(--lam);border-radius:12px;width:min(360px,calc(100vw - 16px));max-width:calc(100vw - 16px);box-sizing:border-box;overflow:hidden;box-shadow:0 12px 30px #1c2a3333}
+#calp::backdrop{background:#0006}
+#calp .cp-hd{display:flex;align-items:center;justify-content:space-between;gap:6px;padding:10px 12px;background:var(--lam);color:#fff}
+#calp .cp-ttl{text-align:center;flex:1;min-width:0;line-height:1.25}
+#calp .cp-ttl b{display:block;font-size:.98rem}
+#calp .cp-ttl small{display:block;font-size:.76rem;opacity:.88}
+#calp .cp-nav{appearance:none;border:0;background:#ffffff24;color:#fff;width:32px;height:32px;border-radius:999px;font-size:1.1rem;line-height:1;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;flex:none;padding:0}
+#calp .cp-nav:hover{background:#ffffff3d}
+#calp .cp-bd{padding:10px}
+#calp .cp-wk,#calp .cp-gr{display:grid;grid-template-columns:repeat(7,1fr);gap:4px}
+#calp .cp-wk div{text-align:center;font-size:.74rem;font-weight:600;color:var(--mut);padding:2px 0 4px}
+#calp .cp-wk div:last-child{color:#b4491f}
+#calp .cp-dy{appearance:none;border:1px solid transparent;border-radius:8px;background:#fff;padding:5px 2px 4px;min-height:44px;display:flex;flex-direction:column;align-items:center;justify-content:center;cursor:pointer;color:var(--ink);line-height:1.15;touch-action:manipulation}
+#calp .cp-dy:hover{background:#eef4f7;border-color:#c6d7df}
+#calp .cp-dy .s{font-size:.92rem;font-weight:600}
+#calp .cp-dy .l{font-size:.66rem;color:var(--mut);margin-top:2px;white-space:nowrap}
+#calp .cp-dy.out{opacity:.38}
+#calp .cp-dy.sun .s{color:#b4491f}
+#calp .cp-dy.m1 .l,#calp .cp-dy.m15 .l{color:#a12c1a;font-weight:700}
+#calp .cp-dy.tod{border-color:var(--gold);background:#fff9ec}
+#calp .cp-dy.sel{background:var(--lam);color:#fff;border-color:var(--lam)}
+#calp .cp-dy.sel .s,#calp .cp-dy.sel .l{color:#fff}
+#calp .cp-ft{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:8px 12px;border-top:1px solid var(--line);background:#f7fafb}
+#calp .cp-ft button{font-size:.86rem;padding:6px 12px}
 @media (max-width:520px){#aboutd .ab-item{flex-direction:column;align-items:stretch}#aboutd .ab-item button{width:100%}}
 nav{display:flex;gap:2px;overflow-x:auto;-webkit-overflow-scrolling:touch;scrollbar-width:none;max-width:100%}
 nav::-webkit-scrollbar{display:none}
@@ -1891,12 +1920,66 @@ const hdrChua=()=>{const c=cfg();return(c.chua?'<div style="text-align:center;fo
 const sel=(k,o,v)=>'<select data-pp="'+k+'">'+o.map(x=>'<option value="'+x[0]+'"'+(String(x[0])===String(v)?' selected':'')+'>'+x[1]+'</option>').join('')+'</select>';
 const chk=(k,l,v)=>'<label style="display:flex;gap:6px;align-items:center;color:var(--ink);font-size:.9rem"><input type="checkbox" style="width:auto" data-pp="'+k+'"'+(v?' checked':'')+'>'+l+'</label>';
 
+const CAL_SVG='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>';
+const isoToDmy=v=>{const m=/^(\d{4})-(\d{2})-(\d{2})$/.exec(String(v||'').trim());return m?m[3]+'/'+m[2]+'/'+m[1]:String(v||'')};
+const dmyToIso=v=>{const t=String(v||'').trim();if(!t)return'';let m=/^(\d{1,2})\/(\d{1,2})\/(\d{4})$/.exec(t);if(m){const s=m[3]+'-'+String(+m[2]).padStart(2,'0')+'-'+String(+m[1]).padStart(2,'0');return validDate(s)?s:''}m=/^(\d{4})-(\d{2})-(\d{2})$/.exec(t);if(m&&validDate(t))return t;return''};
+const lunarHint=v=>{const s=dmyToIso(v);if(!s)return'';const m=/^(\d{4})-(\d{2})-(\d{2})$/.exec(s);const l=s2l(+m[3],+m[2],+m[1]);return'Âm lịch: '+l[0]+'/'+l[1]+(l[3]?' (nhuận)':'')+' năm '+canchi(l[2])};
+function openCalPicker(initIso,onPick){
+ let d=$('#calp');
+ if(!d){
+  document.body.insertAdjacentHTML('beforeend','<dialog id="calp"><div class="cp-hd"><button type="button" class="cp-nav" id="cp_prev" aria-label="Tháng trước">‹</button><div class="cp-ttl"><b id="cp_mt"></b><small id="cp_lt"></small></div><button type="button" class="cp-nav" id="cp_next" aria-label="Tháng sau">›</button><button type="button" class="cp-nav" id="cp_x" aria-label="Đóng" style="margin-left:2px">×</button></div><div class="cp-bd"><div class="cp-wk"><div>T2</div><div>T3</div><div>T4</div><div>T5</div><div>T6</div><div>T7</div><div>CN</div></div><div class="cp-gr" id="cp_gr"></div></div><div class="cp-ft"><button type="button" class="btn alt" id="cp_tod">Hôm nay</button><button type="button" class="btn" id="cp_cls">Đóng</button></div></dialog>');
+  d=$('#calp');
+  $('#cp_x').onclick=$('#cp_cls').onclick=()=>d.close();
+  d.addEventListener('click',e=>{if(e.target===d)d.close()});
+ }
+ const T=new Date(),todIso=iso(T);
+ const selIso=initIso&&validDate(initIso)?initIso:todIso;
+ const sm=/^(\d{4})-(\d{2})-(\d{2})$/.exec(selIso);
+ let vy=+sm[1],vm=+sm[2]-1;
+ function draw(){
+  const mid=new Date(vy,vm,15),ml=s2l(mid.getDate(),mid.getMonth()+1,mid.getFullYear());
+  $('#cp_mt').textContent='Tháng '+(vm+1)+' / '+vy;
+  $('#cp_lt').textContent='Tháng '+ml[1]+(ml[3]?' nhuận':'')+' ÂL · '+canchi(ml[2]);
+  const f=new Date(vy,vm,1),wd=(f.getDay()+6)%7,start=new Date(vy,vm,1-wd);
+  let html='';
+  for(let i=0;i<42;i++){
+   const dt=new Date(start.getFullYear(),start.getMonth(),start.getDate()+i);
+   const di=iso(dt),l=s2l(dt.getDate(),dt.getMonth()+1,dt.getFullYear());
+   const cls=['cp-dy'];
+   if(dt.getMonth()!==vm)cls.push('out');
+   if(dt.getDay()===0)cls.push('sun');
+   if(l[0]===1)cls.push('m1');
+   else if(l[0]===15)cls.push('m15');
+   if(di===todIso)cls.push('tod');
+   if(di===selIso)cls.push('sel');
+   const lt=l[0]===1?l[0]+'/'+l[1]:String(l[0]);
+   html+='<button type="button" class="'+cls.join(' ')+'" data-iso="'+di+'"><span class="s">'+dt.getDate()+'</span><span class="l">'+lt+'</span></button>';
+  }
+  $('#cp_gr').innerHTML=html;
+ }
+ $('#cp_prev').onclick=()=>{vm--;if(vm<0){vm=11;vy--}draw()};
+ $('#cp_next').onclick=()=>{vm++;if(vm>11){vm=0;vy++}draw()};
+ $('#cp_tod').onclick=()=>{onPick(todIso);d.close()};
+ $('#cp_gr').onclick=e=>{const b=e.target.closest('button[data-iso]');if(!b)return;onPick(b.dataset.iso);d.close()};
+ draw();
+ d.showModal();
+}
 function ppForm(title,fs,o,ok,del){
  let d=$('#ppd');
  if(!d){document.body.insertAdjacentHTML('beforeend','<dialog id="ppd"><h2 id="ppd_t" style="margin:0 0 8px;font-size:1.1rem"></h2><div class="grid" id="ppd_b"></div><div class="err" id="ppd_e" role="alert"></div><div class="tools"><button class="btn" id="ppd_ok" type="button">Lưu</button><button class="btn bad" id="ppd_del" type="button">Xóa</button><span style="flex:1"></span><button class="btn alt" id="ppd_x" type="button">Đóng</button></div></dialog>');d=$('#ppd');$('#ppd_x').onclick=()=>d.close()}
  $('#ppd_t').textContent=title;
- $('#ppd_b').innerHTML=fs.map(f=>'<div'+(f.w?' style="grid-column:span 2"':'')+'><label for="pf_'+f.k+'">'+f.l+'</label>'+(f.o?'<select id="pf_'+f.k+'">'+f.o.map(x=>'<option value="'+x[0]+'">'+x[1]+'</option>').join('')+'</select>':'<input id="pf_'+f.k+'" placeholder="'+esc(f.ph||'')+'">')+'</div>').join('');
- fs.forEach(f=>$('#pf_'+f.k).value=o[f.k]==null?'':o[f.k]);
+ $('#ppd_b').innerHTML=fs.map(f=>'<div'+(f.w?' style="grid-column:span 2"':'')+'><label for="pf_'+f.k+'">'+f.l+'</label>'+(f.o?'<select id="pf_'+f.k+'">'+f.o.map(x=>'<option value="'+x[0]+'">'+x[1]+'</option>').join('')+'</select>':(f.dt?'<div class="dp-wrap"><input id="pf_'+f.k+'" inputmode="numeric" placeholder="'+esc(f.ph||'dd/mm/yyyy')+'"><button type="button" class="dp-btn" id="pf_'+f.k+'_cal" title="Chọn ngày từ lịch âm/dương" aria-label="Mở lịch âm dương">'+CAL_SVG+'</button></div><div class="dp-sub" id="pf_'+f.k+'_sub"></div>':'<input id="pf_'+f.k+'" placeholder="'+esc(f.ph||'')+'">'))+'</div>').join('');
+ fs.forEach(f=>{
+  const el=$('#pf_'+f.k);
+  el.value=f.dt?isoToDmy(o[f.k]==null?'':o[f.k]):(o[f.k]==null?'':o[f.k]);
+  if(f.dt){
+   const sub=$('#pf_'+f.k+'_sub');
+   const upd=()=>sub.textContent=lunarHint(el.value);
+   upd();
+   el.addEventListener('input',upd);
+   $('#pf_'+f.k+'_cal').onclick=()=>openCalPicker(dmyToIso(el.value),picked=>{el.value=isoToDmy(picked);upd()});
+  }
+ });
  $('#ppd_e').textContent='';$('#ppd_del').hidden=!del;
  $('#ppd_ok').onclick=()=>{const n=Object.assign({},o);fs.forEach(f=>n[f.k]=$('#pf_'+f.k).value.trim());const er=ok(n);if(er)$('#ppd_e').textContent=er;else d.close()};
  $('#ppd_del').onclick=()=>{if(confirm('Xóa mục này?')){del();d.close()}};
@@ -1993,11 +2076,11 @@ function ppQy(){
  tbl(['STT','Họ tên','Pháp danh','Ngày quy y','Nơi quy y','Bổn sư','Giới đã thọ','Sinh nhật âm','Nhóm / hộ'],L.map((m,i)=>({a:'data-mid="'+esc(m.id)+'"',c:[i+1,esc(m.n),esc(m.p),vd(m.q),esc(m.qn),esc(m.qt),esc(m.qg),esc(m.bl||lstr(lunOf(P(m.b)&&P(m.b).m?m.b:'','')).replace('…','')),esc(m.nh||m.hg||'')]})))+'</div>'}
 
 /* --- Tịnh tài --- */
-const TF=[{k:'d',l:'Ngày (yyyy-mm-dd)'},{k:'k',l:'Loại',o:[['thu','Thu (cúng dường)'],['chi','Chi']]},{k:'w',l:'Người cúng dường / nơi chi',w:1},{k:'m',l:'Nội dung (vd: cúng dường, ấn tống, sửa chùa)',w:1},{k:'v',l:'Số tiền (đồng)'},{k:'gc',l:'Ghi chú',w:1}];
+const TF=[{k:'d',l:'Ngày (dd/mm/yyyy)',dt:1,ph:'dd/mm/yyyy'},{k:'k',l:'Loại',o:[['thu','Thu (cúng dường)'],['chi','Chi']]},{k:'w',l:'Người cúng dường / nơi chi',w:1},{k:'m',l:'Nội dung (vd: cúng dường, ấn tống, sửa chùa)',w:1},{k:'v',l:'Số tiền (đồng)'},{k:'gc',l:'Ghi chú',w:1}];
 function ppTtEdit(id,k){
  db.t=db.t||[];const ex=id?db.t.find(x=>x.id===id):null,o=ex?Object.assign({},ex):{id:uid(),k:k||'thu',d:iso(new Date())};
  ppForm(ex?'Sửa khoản tịnh tài':(o.k==='chi'?'Ghi khoản chi':'Ghi khoản thu'),TF,o,n=>{
-  const v=Number(String(n.v).replace(/[.,\s]/g,''));if(!n.d||!okD(n.d))return'Ngày chưa đúng (yyyy-mm-dd).';if(!isFinite(v)||v<=0)return'Nhập số tiền lớn hơn 0.';
+  const di=dmyToIso(n.d);const v=Number(String(n.v).replace(/[.,\s]/g,''));if(!di)return'Ngày chưa đúng (dd/mm/yyyy).';n.d=di;if(!isFinite(v)||v<=0)return'Nhập số tiền lớn hơn 0.';
   n.v=v;n.k=n.k==='chi'?'chi':'thu';hist((ex?'Sửa':'Ghi')+' tịnh tài');if(ex)db.t[db.t.findIndex(x=>x.id===id)]=n;else db.t.push(n);save();renderPP()},
   ex?()=>{hist('Xóa khoản tịnh tài');db.t=db.t.filter(x=>x.id!==id);save();renderPP()}:null)}
 function ppTt(){
